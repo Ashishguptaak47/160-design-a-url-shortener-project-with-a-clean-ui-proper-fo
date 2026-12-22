@@ -1,0 +1,11 @@
+/* Custom style overrides for SwiftRoute */
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+.glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+}
+.toast {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}

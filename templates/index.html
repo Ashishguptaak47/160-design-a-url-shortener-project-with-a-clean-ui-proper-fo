@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SwiftRoute{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Hero & Form -->
+    <div class="bg-gradient-to-r from-indigo-700 to-indigo-900 rounded-2xl p-8 sm:p-10 text-white shadow-xl">
+        <div class="max-w-2xl">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">Shrink, Share, and Track</h1>
+            <p class="text-indigo-200 text-sm sm:text-base mb-6">Generate clean short URLs, dynamic QR codes, and measure click analytics in real-time.</p>
+        </div>
+
+        <form id="shorten-form" class="space-y-4 bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-xl border border-white/20">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label for="original_url" class="block text-xs font-semibold uppercase tracking-wider text-indigo-100 mb-1">Long Destination URL</label>
+                    <input type="url" id="original_url" name="original_url" required placeholder="https://example.com/very/long/article/path..."
+                           class="w-full px-4 py-3 rounded-lg bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-sm">
+                </div>
+                <div>
+                    <label for="custom_code" class="block text-xs font-semibold uppercase tracking-wider text-indigo-100 mb-1">Custom Alias (Optional)</label>
+                    <input type="text" id="custom_code" name="custom_code" placeholder="my-link"
+                           class="w-full px-4 py-3 rounded-lg bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end pt-2">
+                <button type="submit"
+                        class="px-6 py-3 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold rounded-lg shadow transition duration-150 ease-in-out text-sm flex items-center space-x-2">
+                    <span>Shorten URL</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Links List Table -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800">Active Short Links ({{ urls|length }})</h2>
+            <span class="text-xs text-slate-500 font-medium">Instant Real-time Clicks</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 font-medium uppercase text-xs">
+                    <tr>
+                        <th class="px-6 py-3">Short Route</th>
+                        <th class="px-6 py-3">Original Target</th>
+                        <th class="px-6 py-3 text-center">Clicks</th>
+                        <th class="px-6 py-3 text-center">QR Code</th>
+                        <th class="px-6 py-3">Created</th>
+                        <th class="px-6 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    {% if urls %}
+                        {% for u in urls %}
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="px-6 py-4 font-mono font-semibold text-indigo-600 flex items-center space-x-2">
+                                <a href="/{{ u.code }}" target="_blank" class="hover:underline">{{ base_url }}/{{ u.code }}</a>
+                                <button onclick="copyToClipboard('{{ base_url }}/{{ u.code }}')" title="Copy link" class="text-slate-400 hover:text-indigo-600 p-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                </button>
+                            </td>
+                            <td class="px-6 py-4 max-w-xs truncate text-slate-600" title="{{ u.original_url }}">
+                                {{ u.original_url }}
+                            </td>
+                            <td class="px-6 py-4 text-center font-bold text-slate-700">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700 font-semibold">{{ u.clicks }}</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <a href="/api/links/{{ u.code }}/qr" target="_blank" class="inline-block p-1 text-slate-500 hover:text-indigo-600 transition" title="View SVG QR code">
+                                    <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h.01M6 16h.01M6 8h.01M18 8h.01M8 12h8m-8 4h8M4 6h4v4H4V6zm12 0h4v4h-4V6zM4 14h4v4H4v-4zm12 0h4v4h-4v-4z"/></svg>
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 text-xs text-slate-400 whitespace-nowrap">
+                                {{ u.created_at[:16] }}
+                            </td>
+                            <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                                <a href="/stats/{{ u.code }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded transition">Analytics</a>
+                                <button onclick="deleteLink('{{ u.code }}')" class="text-xs font-medium text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded transition">Delete</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-10 text-center text-slate-400 text-sm">
+                                No shortened URLs yet. Enter a destination URL above to create your first link!
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
